@@ -1,0 +1,90 @@
+{
+  "name": "word-paste",
+  "version": "0.1.0",
+  "description": "Paste from Word and Excel without losing formatting, and without ever inserting clipboard HTML into your page. Turns clipboard HTML into a small, validated JSON structure (runs, paragraphs, tables with merged cells).",
+  "keywords": [
+    "paste",
+    "clipboard",
+    "word",
+    "excel",
+    "msword",
+    "docx",
+    "sanitize",
+    "contenteditable",
+    "rich-text",
+    "table",
+    "react",
+    "zod"
+  ],
+  "license": "MIT",
+  "author": "Abdullah Han",
+  "contributors": [
+    "Arif Can Güneş",
+    "Metehan Şenyer"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdullahHanJS/word-paste.git"
+  },
+  "homepage": "https://github.com/abdullahHanJS/word-paste#readme",
+  "bugs": "https://github.com/abdullahHanJS/word-paste/issues",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./style.css": "./style.css",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "files": [
+    "dist",
+    "style.css",
+    "README.md",
+    "README.tr.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "demo": "bun run build && node demo/serve.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,123 @@
+/*
+ * Optional styles for <WordPasteEditor>. The content area looks like a printed
+ * page: black on white, 11 pt (the default `defaultSize`). Override the
+ * custom properties, or skip this file and style the `wp-` classes yourself.
+ */
+
+.wp-editor {
+  --wp-border: #c9ccd1;
+  --wp-focus: #2563eb;
+  --wp-invalid: #dc2626;
+  --wp-toolbar-bg: #f5f6f7;
+  --wp-font: 'Times New Roman', Times, serif;
+  --wp-font-size: 11pt;
+  --wp-paragraph-gap: 10pt;
+
+  border: 1px solid var(--wp-border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.wp-editor:focus-within {
+  border-color: var(--wp-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp-focus) 30%, transparent);
+}
+
+.wp-editor[data-invalid] {
+  border-color: var(--wp-invalid);
+}
+
+.wp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--wp-border);
+  border-radius: 6px 6px 0 0;
+  background: var(--wp-toolbar-bg);
+}
+
+.wp-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.wp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #111;
+  font: 600 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.wp-button:hover {
+  background: #e4e6ea;
+}
+
+.wp-button:focus-visible {
+  outline: 2px solid var(--wp-focus);
+  outline-offset: 1px;
+}
+
+.wp-button[data-command='italic'] {
+  font-style: italic;
+}
+
+.wp-button[data-command='underline'] {
+  text-decoration: underline;
+}
+
+.wp-button[data-command='justifyLeft'] {
+  margin-left: 8px;
+}
+
+.wp-button-text {
+  padding: 0 10px;
+  border-color: var(--wp-border);
+  background: #fff;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.wp-content {
+  min-height: 16rem;
+  max-height: 50vh;
+  overflow: auto;
+  padding: 12px 16px;
+  border-radius: 0 0 6px 6px;
+  background: #fff;
+  color: #000;
+  font-family: var(--wp-font);
+  font-size: var(--wp-font-size);
+  line-height: 1.15;
+  outline: none;
+}
+
+.wp-content p {
+  min-height: 1em;
+  margin: 0 0 var(--wp-paragraph-gap);
+}
+
+.wp-content table {
+  margin-bottom: var(--wp-paragraph-gap);
+  border-collapse: collapse;
+}
+
+.wp-content td {
+  padding: 0 7px;
+  vertical-align: top;
+}
+
+.wp-content td p {
+  margin-bottom: 0;
+}

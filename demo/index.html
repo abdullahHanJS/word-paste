@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>word-paste demo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #f3f4f6;
+        color: #111;
+        font: 15px/1.5 system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      p.lead {
+        margin: 0 0 16px;
+        color: #444;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 16px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #555;
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        min-height: 16rem;
+        max-height: 60vh;
+        overflow: auto;
+        border: 1px solid #c9ccd1;
+        border-radius: 6px;
+        background: #fff;
+        font: 12px/1.45 ui-monospace, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #issue {
+        min-height: 1.5em;
+        margin-top: 8px;
+        color: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>word-paste</h1>
+    <p class="lead">
+      Copy something from Word or Excel (formatted text, a list, a table with
+      merged cells) and paste it on the left. The clipboard HTML is never
+      inserted into this page: it is reduced to the JSON on the right, and the
+      editor is rebuilt from that JSON.
+    </p>
+    <main>
+      <section>
+        <h2>Editor</h2>
+        <div class="wp-editor">
+          <div class="wp-toolbar">
+            <button type="button" class="wp-button wp-button-text" id="sample">
+              Paste a sample
+            </button>
+            <button type="button" class="wp-button wp-button-text" id="clear">
+              Clear
+            </button>
+          </div>
+          <div
+            id="editor"
+            class="wp-content"
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="true"
+            aria-label="Text"
+            spellcheck="false"
+          ></div>
+        </div>
+        <div id="issue" role="status"></div>
+      </section>
+      <section>
+        <h2>Stored structure</h2>
+        <pre id="json">[]</pre>
+      </section>
+    </main>
+
+    <script type="module">
+      import {
+        contentHasText,
+        contentLimitIssue,
+        contentToFragment,
+        htmlToContent,
+        plainTextToContent,
+        stripEmptyParagraphs,
+      } from '../dist/core/index.js'
+
+      const editor = document.getElementById('editor')
+      const json = document.getElementById('json')
+      const issue = document.getElementById('issue')
+
+      const read = () => htmlToContent(editor, { keepEmpty: true })
+      const show = () => {
+        const content = stripEmptyParagraphs(read())
+        json.textContent = JSON.stringify(content, null, 2)
+        issue.textContent = contentLimitIssue(content)?.message ?? ''
+      }
+      const write = (content) => {
+        editor.replaceChildren(contentToFragment(content, document))
+        show()
+      }
+
+      function paste(html, text) {
+        let pasted = html ? htmlToContent(html) : []
+        if (!contentHasText(pasted)) pasted = plainTextToContent(text ?? '')
+        // Kept simple: pasted blocks are appended. The React editor in
+        // `word-paste/react` inserts them at the caret instead.
+        write([...stripEmptyParagraphs(read()), ...pasted])
+      }
+
+      editor.addEventListener('paste', (event) => {
+        event.preventDefault()
+        paste(
+          event.clipboardData.getData('text/html'),
+          event.clipboardData.getData('text/plain'),
+        )
+      })
+      editor.addEventListener('drop', (event) => event.preventDefault())
+      editor.addEventListener('input', show)
+      document.getElementById('clear').addEventListener('click', () => write([]))
+
+      // In the shape of Word's clipboard HTML, with things that must not get in.
+      const SAMPLE = `<html><head><style>
+        p.MsoNormal { margin:0cm; font-size:11.0pt; font-family:"Calibri",sans-serif; }
+        span.Note { font-weight:bold; color:#C00000; }
+      </style></head><body>
+      <p class=MsoNormal style='text-align:justify'>The request of <b>Abdullah Han</b>,
+      a student of <u>Software Engineering</u>, was <i>accepted</i>.<span class=Note> Important</span></p>
+      <script>window.__pwned = true<\/script>
+      <img src="x" onerror="window.__pwned = true">
+      <table border=1 cellspacing=0 cellpadding=0 style='border-collapse:collapse'>
+        <tr>
+          <td colspan=2 style='width:226.5pt;border:solid windowtext 1.0pt;background:#D9D9D9'>
+            <p class=MsoNormal align=center style='text-align:center'><b>Student</b></p></td>
+          <td rowspan=2 style='width:113.25pt;border:solid windowtext 1.0pt;border-left:none'>
+            <p class=MsoNormal>Result</p></td>
+        </tr>
+        <tr>
+          <td style='width:113.25pt;border:solid windowtext 1.0pt;border-top:none'>
+            <p class=MsoNormal>Abdullah Han</p></td>
+          <td style='width:113.25pt;border:solid windowtext 1.0pt;border-top:none;border-left:none;background:black'>
+            <p class=MsoNormal><span style='color:white'>Software Engineering</span></p></td>
+        </tr>
+      </table></body></html>`
+      document
+        .getElementById('sample')
+        .addEventListener('click', () => paste(SAMPLE, ''))
+
+      write([])
+    </script>
+  </body>
+</html>
